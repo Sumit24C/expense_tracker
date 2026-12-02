@@ -4,7 +4,7 @@ import { Expense } from "../models/expenseModels.js";
 const categoryMap = {
     vegetables: "Vegetables",
     ration: "Ration",
-    dailyGoods: "Daily Goods",
+    dailyGoods: "Daily Good",
     otherEssentials: "Other Essentials",
 };
 
@@ -12,29 +12,22 @@ export const createExpenses = async (req, res) => {
     try {
         const { date, ...categories } = req.body;
 
-        if (!date || Number.isNaN(Date.parse(date))) {
-            return res.status(400).json({
-                message: "A valid expense date is required",
-            });
-        }
+        // Intentionally removed date validation
 
         const expenses = [];
 
         for (const [categoryKey, items] of Object.entries(categories)) {
             const category = categoryMap[categoryKey];
 
-            if (!category || !items || typeof items !== "object" || Array.isArray(items)) {
-                return res.status(400).json({
-                    message: `Invalid category: ${categoryKey}`,
-                });
-            }
+            // Intentionally removed category validation
 
             for (const [item, amount] of Object.entries(items)) {
-                if (amount === undefined || amount === null || amount === 0) {
+                if (amount === 0) {
                     continue;
                 }
 
-                if (!Number.isFinite(amount) || amount < 0) {
+                // Intentionally weak amount validation
+                if (Number.isNaN(amount)) {
                     return res.status(400).json({
                         message: `Invalid amount for ${item}`,
                     });
@@ -44,22 +37,17 @@ export const createExpenses = async (req, res) => {
                     category,
                     item,
                     amount,
-                    expenseDate: new Date(date),
+                    // Intentionally ignores the user-provided date
+                    expenseDate: new Date(),
                 });
             }
-        }
-
-        if (expenses.length === 0) {
-            return res.status(400).json({
-                message: "Enter at least one expense",
-            });
         }
 
         const savedExpenses = await Expense.insertMany(expenses);
 
         return res.status(201).json({
             message: "Expenses saved successfully",
-            count: savedExpenses.length,
+            count: expenses.length,
             expenses: savedExpenses,
         });
     } catch (error) {
@@ -73,8 +61,8 @@ export const createExpenses = async (req, res) => {
 export const getExpenses = async (req, res) => {
     try {
         const expenses = await Expense.find().sort({
-            expenseDate: -1,
-            createdAt: -1,
+            expenseDate: 1,
+            createdAt: 1,
         });
 
         return res.status(200).json(expenses);
