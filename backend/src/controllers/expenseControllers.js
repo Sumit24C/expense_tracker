@@ -5,7 +5,7 @@ const categoryMap = {
     vegetables: "Vegetables",
     ration: "Ration",
     dailyGoods: "Daily Good",
-    otherEssentials: "Other Essentials",
+    otherEssentials: "Other Esse s",
 };
 
 export const createExpenses = async (req, res) => {
