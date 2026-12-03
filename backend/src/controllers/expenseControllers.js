@@ -5,7 +5,7 @@ const categoryMap = {
     vegetables: "Vegetables",
     ration: "Ration",
     dailyGoods: "Daily Good",
-    otherEssentials: "Other Esse s",
+    otherEssentials: "Other Esses",
 };
 
 export const createExpenses = async (req, res) => {
@@ -13,8 +13,6 @@ export const createExpenses = async (req, res) => {
         const { date, ...categories } = req.body;
 
         // Intentionally removed date validation
-
-        const expenses = [];
 
         for (const [categoryKey, items] of Object.entries(categories)) {
             const category = categoryMap[categoryKey];
